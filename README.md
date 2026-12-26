@@ -4,6 +4,17 @@ Signs a Neurai transaction.
 
 The purpose of this project is to enable signing XNA, asset and AuthScript inputs in pure JavaScript for every Neurai address type: classic P2PKH, generic AuthScript witness v1 with its three auth types (NoAuth, PQ and Legacy), strict PQ witness v2 and strict ECDSA witness v3.
 
+## 3.6.2: previous transactions that are Seldon v1 private spends
+
+`signPsbt` signs an input that spends the payout of a Seldon v1 private
+withdrawal (Neurai 0.9.0 Positronic). That previous transaction has no inputs
+and uses option `0x04` of the extended serialization, which 3.6.1 refused as
+"unreadable previous transaction". `sign` does not read previous transactions
+and is unchanged.
+
+- Requires `@neuraiproject/neurai-create-transaction` `^0.10.2`; the bundles
+  carry it.
+
 ## 3.5.0: reference inputs announced by a serialization flag
 
 The node moved NIP-014 reference inputs to flag `0x02` of the extended
