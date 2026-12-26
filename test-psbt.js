@@ -123,19 +123,17 @@ describe("signPsbt", () => {
     expect(hexTx).toBe(signDirect(rawTx, [W.legacy, W.ecdsa, W.pq].map((w, vout) => utxoOf(prev, vout, w.address))));
   });
 
-  it("signs an input that spends the payout of a Seldon v1 private withdrawal", () => {
-    // As the node writes one: version "SLD1", no inputs, option 0x04; output 0 is the action, output 1 the payout
-    const prev = CT.serializeTransaction({
-      version: 0x31444c53,
-      inputs: [],
-      outputs: [{ valueSats: 0n, scriptPubKeyHex: "6a04534c4431" }, xnaOut(W.legacy.address)],
-      vrefin: [],
-      locktime: 0,
-    });
-    expect(prev.startsWith("534c4431000400")).toBe(true);
-    const rawTx = spend([[prev, 1]]);
-    const signed = signPsbt(psbtOf(rawTx, [prev]), [{ index: 0, address: W.legacy.address }]);
-    expect(finalTx(signed)).toBe(signDirect(rawTx, [utxoOf(prev, 1, W.legacy.address)]));
+  it("reproduces a confirmed signed deposit spending an ECDSA v3 withdrawal", () => {
+    const { previousTx, unsigned, signed } = require("./test-seldon.json");
+    const address = W.ecdsa.address;
+    expect(CT.parseTransaction(previousTx).outputs[1].scriptPubKeyHex).toBe(scriptOf(address));
+    const psbt = signPsbt(psbtOf(unsigned, [previousTx]), [{ index: 0, address }]);
+    expect(finalTx(psbt)).toBe(signed);
+    expect(signDirect(unsigned, [utxoOf(previousTx, 1, address)])).toBe(signed);
+    const changed = CT.parseTransaction(unsigned);
+    changed.inputs[0].vout = 0;
+    expect(() => signPsbt(psbtOf(CT.serializeTransaction(changed), [previousTx]),
+      [{ index: 0, address }])).toThrow();
   });
 
   it("signs asset-carrying inputs", () => {

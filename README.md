@@ -569,3 +569,10 @@ transaction hex; callers do not need to decode its internal byte arrays.
 `estimatePolicyVsize({ weight, sigOpCost, poseidonWork, assetAuthWork, workWeightActive, bytesPerSigOp })` returns the virtual size used for admission. Supply the signed transaction's weight and the executed work counters. The candidate block height determines `workWeightActive`, and `bytesPerSigOp` defaults to 20. With NIP-028 active, 5,000 Poseidon permutations price a transaction at a minimum of 100,000 vB. Use `testmempoolaccept` for a signed script whose work is unknown.
 
 `sigOpCost` uses Core's `GetTransactionSigOpCost` units. Each legacy or P2SH sigop contributes four units and witness sigops contribute their applicable execution cost. For example, ten legacy sigops contribute 40 units, or 200 policy vB at the default 20 bytes per sigop when sigops dominate.
+
+## 3.6.3
+
+The PSBT suite reproduces a node-confirmed external Seldon deposit funded by
+an ECDSA v3 withdrawal. Check the original coin, the amount and the fee before
+signing. A private deposit must credit an account on your own receiving wallet.
+No signer can infer that account from the public transaction alone.
